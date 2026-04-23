@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | SmartLab Hub</title>
+    {% load static %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            max-width: 480px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 32px 28px;
+        }
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .brand h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0a2b3e;
+            letter-spacing: -0.5px;
+        }
+        .brand p {
+            color: #3c8dad;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #4a5568;
+            font-size: 15px;
+            margin-bottom: 28px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #2d3748;
+            margin-bottom: 6px;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: 0.2s;
+            background: white;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3c8dad;
+            box-shadow: 0 0 0 3px rgba(60,141,173,0.2);
+        }
+        .error-messages {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #b91c1c;
+        }
+        .error-messages ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .btn-login {
+            width: 100%;
+            background: #0a2b3e;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+        .btn-login:hover {
+            background: #1c5d7a;
+        }
+        .signup-link {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .signup-link a {
+            color: #3c8dad;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand">
+            <h1>SmartLab Hub</h1>
+            <p>Clinical Precision</p>
+        </div>
+        <p class="subtitle">Create your account</p>
+
+        {% if form.errors %}
+        <div class="error-messages">
+            <ul>
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="input-group">
+                <label for="id_username">Username</label>
+                <input type="text" name="username" id="id_username" placeholder="e.g., labtech" required>
+            </div>
+            <div class="input-group">
+                <label for="id_email">Email</label>
+                <input type="email" name="email" id="id_email" placeholder="you@example.com" required>
+            </div>
+            <!-- Role selection dropdown -->
+            <div class="input-group">
+                <label for="id_role">Role</label>
+                <select name="role" id="id_role" required>
+                    <option value="customer">Customer</option>
+                    <option value="vendor">Vendor</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="id_password1">Password</label>
+                <input type="password" name="password1" id="id_password1" placeholder="••••••••" required>
+            </div>
+            <div class="input-group">
+                <label for="id_password2">Confirm Password</label>
+                <input type="password" name="password2" id="id_password2" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-login">Create Account →</button>
+        </form>
+
+        <div class="signup-link">
+            Already have an account? <a href="{% url 'login' %}">Sign in</a>
+        </div>
+
+        <footer>
+            © 2026 SmartLab Hub. Clinical Precision.
+        </footer>
+    </div>
+</body>
+</html>

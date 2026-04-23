@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Payment | SmartLab Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .card-input {
+            background: white;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s;
+        }
+        .card-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="max-w-md mx-auto px-4 py-16">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="bg-gray-800 px-6 py-4">
+                <h1 class="text-2xl font-bold text-white">Secure Payment</h1>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <p class="text-gray-600">Equipment: <span class="font-semibold">{{ equipment_name }}</span></p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1">KES {{ total_price|floatformat:2 }}</p>
+                </div>
+
+                {% if messages %}
+                <div class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" id="paymentForm">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                        <div class="relative">
+                            <input type="text" name="card_number" id="card_number" class="card-input w-full pr-12" placeholder="1234 5678 9012 3456" required autocomplete="off">
+                            <div class="absolute right-3 top-2.5 w-8 h-6 bg-cover" id="card_logo"></div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1" id="card_error"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                            <input type="text" name="expiry" id="expiry" class="card-input w-full" placeholder="MM / YY" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">CVV / CVC</label>
+                            <input type="text" name="cvv" id="cvv" class="card-input w-full" placeholder="123" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cardholder Name</label>
+                        <input type="text" name="cardholder" class="card-input w-full" placeholder="John Doe" required autocomplete="off">
+                    </div>
+
+                    <button type="submit" id="payBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg transition duration-200 shadow-md">
+                        Pay KES {{ total_price|floatformat:2 }}
+                    </button>
+                </form>
+                <p class="text-center text-xs text-gray-500 mt-6">
+                    <span class="inline-block align-middle">🔒</span> Payments are securely processed by SmartLab Hub (demo mode).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Card number formatting and detection
+        const cardNumberInput = document.getElementById('card_number');
+        const cardLogo = document.getElementById('card_logo');
+        const expiryInput = document.getElementById('expiry');
+        const cvvInput = document.getElementById('cvv');
+        const cardError = document.getElementById('card_error');
+
+        // Remove all non-digits
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 16) value = value.slice(0, 16);
+            let formatted = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+            e.target.value = formatted.trim();
+
+            // Detect card type
+            if (value.length >= 1) {
+                const first = value[0];
+                if (first === '4') {
+                    cardLogo.style.backgroundImage = "url('https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg')";
+                    cardLogo.style.backgroundSize = 'contain';
+                    cardLogo.style.backgroundRepeat = 'no-repeat';
+                } else if (first === '5') {
+                    cardLogo.style.backgroundImage = "url('https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg')";
+                    cardLogo.style.backgroundSize = 'contain';
+                } else if (first === '3') {
+                    cardLogo.style.backgroundImage = "url('https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo.svg')";
+                    cardLogo.style.backgroundSize = 'contain';
+                } else {
+                    cardLogo.style.backgroundImage = '';
+                }
+            } else {
+                cardLogo.style.backgroundImage = '';
+            }
+
+            // Luhn check if 16 digits
+            if (value.length === 16) {
+                if (!luhnCheck(value)) {
+                    cardError.textContent = 'Invalid card number. Please check.';
+                    cardError.classList.add('text-red-600');
+                } else {
+                    cardError.textContent = '';
+                }
+            } else {
+                cardError.textContent = '';
+            }
+        });
+
+        // Luhn algorithm
+        function luhnCheck(cardNum) {
+            let sum = 0;
+            let double = false;
+            for (let i = cardNum.length - 1; i >= 0; i--) {
+                let digit = parseInt(cardNum.charAt(i));
+                if (double) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+                sum += digit;
+                double = !double;
+            }
+            return (sum % 10) === 0;
+        }
+
+        // Format expiry MM/YY
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 4) value = value.slice(0, 4);
+            if (value.length >= 2) {
+                let month = value.slice(0,2);
+                let year = value.slice(2);
+                e.target.value = month + '/' + year;
+            } else {
+                e.target.value = value;
+            }
+        });
+
+        // CVV only digits, max 3
+        cvvInput.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+        });
+
+        // Final validation before submit
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            const cardNumRaw = cardNumberInput.value.replace(/\s/g, '');
+            if (cardNumRaw.length !== 16) {
+                alert('Please enter a valid 16-digit card number.');
+                e.preventDefault();
+                return;
+            }
+            if (!luhnCheck(cardNumRaw)) {
+                alert('Invalid card number. Please check the number.');
+                e.preventDefault();
+                return;
+            }
+            const expiry = expiryInput.value;
+            if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+                alert('Please enter expiry date in MM/YY format.');
+                e.preventDefault();
+                return;
+            }
+            const cvv = cvvInput.value;
+            if (!/^\d{3}$/.test(cvv)) {
+                alert('Please enter a 3-digit CVV.');
+                e.preventDefault();
+                return;
+            }
+            // Disable button to prevent double submission
+            const btn = document.getElementById('payBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+        });
+    </script>
+</body>
+</html>

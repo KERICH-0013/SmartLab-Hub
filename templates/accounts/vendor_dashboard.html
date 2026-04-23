@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Vendor Dashboard | SmartLab Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-6">Vendor Dashboard</h1>
+        <div class="mb-6">
+            <a href="{% url 'add_equipment' %}" class="bg-green-600 text-white px-4 py-2 rounded">+ Add New Equipment</a>
+        </div>
+        <h2 class="text-xl font-semibold mb-4">My Listings</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for item in listings %}
+            <div class="bg-white p-4 rounded shadow">
+                <h3 class="font-bold">{{ item.name }}</h3>
+                <p class="text-sm text-gray-600">{{ item.category }} | {{ item.condition }}</p>
+                {% if item.listing_type == 'rent' %}
+                    <p>Rent: KES {{ item.price_per_day }}/day</p>
+                {% elif item.listing_type == 'sale' %}
+                    <p>Sale: KES {{ item.sale_price }}</p>
+                {% else %}
+                    <p>Rent: KES {{ item.price_per_day }}/day | Sale: KES {{ item.sale_price }}</p>
+                {% endif %}
+                <div class="mt-2">
+                    <a href="{% url 'edit_equipment' item.id %}" class="text-blue-600 text-sm">Edit</a>
+                    <a href="{% url 'delete_equipment' item.id %}" class="text-red-600 text-sm ml-2">Delete</a>
+                </div>
+            </div>
+            {% empty %}
+            <p>No listings yet. Click "Add New Equipment" to start.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Maintenance Hub | SmartLab Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    [x-cloak] { display: none !important; }
+    .tab-active { border-bottom: 2px solid #006a62; color: #006a62; }
+    .bg-secondary { background-color: #006a62; }  /* fallback for any remaining bg-secondary */
+</style>
+</head>
+<body class="bg-gray-50" x-data="{ activeTab: 'fleet', showLogModal: false, showCalModal: false, showDocModal: false }"
+      x-init="() => { $watch('activeTab', value => { if(value === 'reports') setTimeout(() => { drawChart(); }, 100); }); }">
+
+<!-- Navbar -->
+<nav class="sticky top-0 z-50 bg-white shadow-sm">
+<div class="flex justify-between items-center px-6 py-3 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-primary font-headline">SmartLab Hub</div>
+<div class="hidden md:flex space-x-6">
+<a class="font-bold text-gray-600 hover:text-primary" href="{% url 'marketplace' %}">Marketplace</a>
+<a class="font-bold text-primary border-b-2 border-primary pb-0.5" href="{% url 'maintenance' %}">Maintenance</a>
+<a class="font-bold text-gray-600 hover:text-primary" href="#">Dashboard</a>
+</div>
+<div class="flex items-center gap-4">
+    <span class="text-sm font-medium">{{ user.username }}</span>
+    <a href="{% url 'my_bookings' %}" class="px-3 py-1 text-sm bg-green-600 text-white rounded">Bookings</a>
+    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="px-3 py-1 text-sm bg-red-600 text-white rounded">Logout</button>
+    </form>
+</div>
+</div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-6 py-8">
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h3 class="text-gray-500 text-sm uppercase">Total Assets</h3>
+    <div class="text-2xl font-bold text-primary mt-1">{{ total_assets }}</div>
+</div>
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h3 class="text-gray-500 text-sm uppercase">Calibration Compliance</h3>
+    <div class="text-2xl font-bold text-primary mt-1">{{ calibration_compliance }}%</div>
+    <div class="w-full bg-gray-200 h-1.5 rounded-full mt-2"><div class="bg-teal-600 h-full" style="width: {{ calibration_compliance }}%"></div></div>
+</div>
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h3 class="text-gray-500 text-sm uppercase">Active Downtime</h3>
+    <div class="text-2xl font-bold text-red-600 mt-1">{{ ongoing_downtime_hours }}h</div>
+    <div class="text-xs text-gray-500">{{ downtime_events|length }} events last 30d</div>
+</div>
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h3 class="text-gray-500 text-sm uppercase">Availability (30d)</h3>
+    <div class="text-2xl font-bold text-primary mt-1">{{ availability }}%</div>
+</div>
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h3 class="text-gray-500 text-sm uppercase">Next Calibration</h3>
+    <div class="text-sm font-bold text-primary mt-1">
+        {% if next_calibration %}
+            {{ next_calibration.equipment.name }}<br>
+            <span class="text-xs text-gray-500">{{ next_calibration.next_calibration|date:"M d, Y" }}</span>
+        {% else %}None pending{% endif %}
+    </div>
+</div>
+</div>
+
+<!-- Action Buttons -->
+<div class="flex flex-wrap gap-3 mb-6">
+    <button @click="showLogModal = true" class="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">➕ Log Maintenance</button>
+    <button @click="showCalModal = true" class="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">📅 Schedule Calibration</button>
+    <button @click="showDocModal = true" class="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">📎 Upload Document</button>
+    <a href="{% url 'export_maintenance_logs' %}" class="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">📥 Export Logs (CSV)</a>
+</div>
+
+<!-- Tabs -->
+<div class="border-b border-gray-200 mb-6">
+    <nav class="flex gap-6 overflow-x-auto">
+        <button @click="activeTab = 'fleet'" :class="{ 'tab-active': activeTab === 'fleet' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Fleet Status</button>
+        <button @click="activeTab = 'logs'" :class="{ 'tab-active': activeTab === 'logs' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Maintenance Logs</button>
+        <button @click="activeTab = 'schedules'" :class="{ 'tab-active': activeTab === 'schedules' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Schedules</button>
+        <button @click="activeTab = 'downtime'" :class="{ 'tab-active': activeTab === 'downtime' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Downtime</button>
+        <button @click="activeTab = 'docs'" :class="{ 'tab-active': activeTab === 'docs' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Documents</button>
+        <button @click="activeTab = 'reports'" :class="{ 'tab-active': activeTab === 'reports' }" class="py-2 px-1 text-sm font-medium text-gray-500 hover:text-gray-700">Reports & Analytics</button>
+    </nav>
+</div>
+
+<!-- Tab Content: Fleet Status -->
+<div x-show="activeTab === 'fleet'" x-cloak>
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Condition</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Calibration</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Next Calibration</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th></tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for eq in equipment_list %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="font-medium text-gray-900">{{ eq.name }}</div>
+                        <div class="text-xs text-gray-500">{{ eq.location }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs rounded-full 
+                            {% if eq.condition == 'good' %}bg-green-100 text-green-800{% elif eq.condition == 'warning' %}bg-yellow-100 text-yellow-800{% elif eq.condition == 'critical' %}bg-red-100 text-red-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ eq.condition|title }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ eq.calibration.last_calibration|default:"—" }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ eq.calibration.next_calibration|default:"—" }}</tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if eq.listing_type == 'rent' or eq.listing_type == 'both' %}<span class="text-xs text-green-600">🔵 Available for Rent</span>{% endif %}
+                        {% if eq.listing_type == 'sale' or eq.listing_type == 'both' %}<span class="text-xs text-blue-600">💰 For Sale</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No equipment found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tab Content: Maintenance Logs -->
+<div x-show="activeTab === 'logs'" x-cloak>
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Technician</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cost (KES)</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Next Due</th></tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-900">{{ log.equipment.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ log.date }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ log.technician }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ log.get_service_type_display }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ log.cost }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ log.next_due_date|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No maintenance logs.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tab Content: Schedules -->
+<div x-show="activeTab === 'schedules'" x-cloak>
+    <div class="bg-white rounded-xl shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Upcoming Calibrations</h3>
+        <div class="space-y-3">
+            {% for cal in upcoming_calibrations %}
+            <div class="flex justify-between items-center border-b pb-2">
+                <div><span class="font-medium">{{ cal.equipment.name }}</span><br><span class="text-sm text-gray-500">{{ cal.equipment.location }}</span></div>
+                <div class="text-right"><span class="text-teal-600 font-bold">{{ cal.next_calibration|date:"M d, Y" }}</span><br><span class="text-xs text-gray-500">{{ cal.next_calibration|timeuntil }} left</span></div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No upcoming calibrations.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tab Content: Downtime -->
+<div x-show="activeTab === 'downtime'" x-cloak>
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Equipment</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Start Time</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration (h)</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reason</th></tr>
+            </thead>
+            <tbody>
+                {% for event in downtime_events %}
+                <tr>
+                    <td class="px-6 py-4 text-sm text-gray-900">{{ event.equipment.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ event.start_time|date:"Y-m-d H:i" }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ event.duration_hours|floatformat:1 }} h</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ event.reason|truncatechars:50 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-6 py-4 text-center text-gray-500">No downtime recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tab Content: Documents -->
+<div x-show="activeTab === 'docs'" x-cloak>
+    <div class="bg-white rounded-xl shadow p-6">
+        <p class="text-gray-500">📁 Uploaded documents will appear here. Use the “Upload Document” button above.</p>
+    </div>
+</div>
+
+<!-- Tab Content: Reports & Analytics -->
+<div x-show="activeTab === 'reports'" x-cloak>
+    <div class="bg-white rounded-xl shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Condition Trend (Last 6 Months)</h3>
+        <canvas id="trendChart" class="h-64 w-full"></canvas>
+        <div class="mt-6 text-center text-sm text-gray-500">
+            Use the <a href="{% url 'export_maintenance_logs' %}" class="text-teal-600 underline">Export CSV</a> button for detailed cost analysis.
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Modal: Log Maintenance -->
+<div x-show="showLogModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-black opacity-30" @click="showLogModal = false"></div>
+        <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 class="text-lg font-bold mb-4">Log Maintenance Activity</h3>
+            <form method="post" action="{% url 'log_maintenance' %}">
+                {% csrf_token %}
+                <div class="mb-3"><label class="block text-sm font-medium">Equipment</label><select name="equipment_id" class="w-full border rounded p-2">{% for eq in equipment_list %}<option value="{{ eq.id }}">{{ eq.name }}</option>{% endfor %}</select></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Technician</label><input type="text" name="technician" required class="w-full border rounded p-2"></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Service Type</label><select name="service_type" class="w-full border rounded p-2"><option value="preventive">Preventive</option><option value="corrective">Corrective</option><option value="emergency">Emergency</option><option value="cleaning">Cleaning</option><option value="software">Software Update</option></select></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Cost (KES)</label><input type="number" name="cost" step="0.01" class="w-full border rounded p-2"></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Description</label><textarea name="description" rows="2" class="w-full border rounded p-2"></textarea></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Next Due Date</label><input type="date" name="next_due_date" class="w-full border rounded p-2"></div>
+                <div class="flex justify-end gap-2"><button type="button" @click="showLogModal = false" class="px-4 py-2 border rounded">Cancel</button><button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded">Submit</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Schedule Calibration -->
+<div x-show="showCalModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-black opacity-30" @click="showCalModal = false"></div>
+        <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 class="text-lg font-bold mb-4">Schedule Calibration</h3>
+            <form method="post" action="{% url 'schedule_calibration' %}">
+                {% csrf_token %}
+                <div class="mb-3"><label class="block text-sm font-medium">Equipment</label><select name="equipment_id" class="w-full border rounded p-2">{% for eq in equipment_list %}<option value="{{ eq.id }}">{{ eq.name }}</option>{% endfor %}</select></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Last Calibration Date</label><input type="date" name="last_calibration" class="w-full border rounded p-2"></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Next Calibration Date</label><input type="date" name="next_calibration" required class="w-full border rounded p-2"></div>
+                <div class="flex justify-end gap-2"><button type="button" @click="showCalModal = false" class="px-4 py-2 border rounded">Cancel</button><button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded">Save</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Upload Document -->
+<div x-show="showDocModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;" x-cloak>
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-black opacity-30" @click="showDocModal = false"></div>
+        <div class="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 class="text-lg font-bold mb-4">Upload Document</h3>
+            <form method="post" action="{% url 'upload_document' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3"><label class="block text-sm font-medium">Equipment</label><select name="equipment_id" class="w-full border rounded p-2">{% for eq in equipment_list %}<option value="{{ eq.id }}">{{ eq.name }}</option>{% endfor %}</select></div>
+                <div class="mb-3"><label class="block text-sm font-medium">Title</label><input type="text" name="title" required class="w-full border rounded p-2"></div>
+                <div class="mb-3"><label class="block text-sm font-medium">File</label><input type="file" name="file" required class="w-full border rounded p-2"></div>
+                <div class="flex justify-end gap-2"><button type="button" @click="showDocModal = false" class="px-4 py-2 border rounded">Cancel</button><button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded">Upload</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</main>
+
+<footer class="bg-white border-t mt-12 py-6 text-center text-sm text-gray-500">
+© 2026 SmartLab Hub. Clinical Precision Guaranteed.
+</footer>
+
+<script>
+    let chartInitialized = false;
+    function drawChart() {
+        if (chartInitialized) return;
+        const ctx = document.getElementById('trendChart')?.getContext('2d');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Compliance %',
+                    data: [94, 95, 96, 97, 98, 98.2],
+                    borderColor: '#006a62',
+                    backgroundColor: 'rgba(0,106,98,0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'top' } }
+            }
+        });
+        chartInitialized = true;
+    }
+    // Listen for Alpine initialisation and watch activeTab change
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('maintenance', () => ({
+            activeTab: 'fleet',
+            init() {
+                this.$watch('activeTab', (value) => {
+                    if (value === 'reports') {
+                        setTimeout(() => drawChart(), 150);
+                    }
+                });
+            }
+        }));
+    });
+    // If Alpine data is already applied, still call drawChart when tab becomes visible
+    if (document.querySelector('[x-data]') && typeof Alpine !== 'undefined') {
+        // Already initialised
+    } else {
+        // Fallback: window load draw if reports tab active
+        window.addEventListener('DOMContentLoaded', () => {
+            if (document.querySelector('[x-data]')?.getAttribute('x-data')?.includes('reports')) {
+                // handled by Alpine
+            }
+        });
+    }
+</script>
+</body>
+</html>

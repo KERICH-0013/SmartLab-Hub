@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login | SmartLab Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        vertical-align: middle;
+    }
+</style>
+</head>
+<body class="bg-background font-body text-on-background">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-200/20 shadow-sm">
+<nav class="flex items-center justify-between px-6 py-4 max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-900 font-headline">SmartLab Hub</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="font-manrope tracking-tight text-sm font-medium text-slate-600 hover:text-slate-900" href="{% url 'login' %}">Login</a>
+<a class="font-manrope tracking-tight text-sm font-medium text-slate-600 hover:text-slate-900" href="{% url 'register' %}">Register</a>
+</div>
+</div>
+<div class="flex items-center gap-4"></div>
+</nav>
+</header>
+
+<main class="max-w-md mx-auto px-6 py-16">
+<div class="bg-white rounded-2xl shadow-xl p-8">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-primary">SmartLab Hub</h1>
+        <p class="text-gray-500 mt-1">Clinical Precision</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+            <p>Your username and password didn't match. Please try again.</p>
+        </div>
+        {% endif %}
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email or Username</label>
+            <input type="text" name="username" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+        </div>
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input type="password" name="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+        </div>
+        <!-- Grey Sign In button -->
+        <button type="submit" class="w-full bg-gray-600 text-white py-2 rounded-lg font-semibold hover:bg-gray-700 transition">Sign In</button>
+        <div class="flex justify-between items-center mt-4">
+            <div class="text-sm">
+                <a href="{% url 'password_reset' %}" class="text-primary hover:underline">Forgot password?</a>
+            </div>
+        </div>
+    </form>
+    <p class="text-center text-gray-500 text-sm mt-6">
+        Don't have an account? <a href="{% url 'register' %}" class="text-primary font-medium">Sign up</a>
+    </p>
+</div>
+</main>
+
+<footer class="bg-white border-t mt-16 py-6 text-center text-sm text-gray-500">
+© 2026 SmartLab Hub. Clinical Precision.
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>Purchase</title></head>
+<body>
+    <h1>Purchase {{ equipment.name }}</h1>
+    <p>Price: KES {{ equipment.sale_price }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <label>Quantity: <input type="number" name="quantity" value="1" min="1" max="{{ equipment.quantity_available }}"></label>
+        <button type="submit">Confirm Purchase</button>
+    </form>
+</body>
+</html>

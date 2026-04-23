@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Maintenance Dashboard | SmartLab Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+    </style>
+</head>
+<body class="bg-gray-50 font-body">
+<!-- TopNavBar -->
+<nav class="sticky top-0 z-50 bg-white shadow-sm">
+<div class="flex justify-between items-center px-6 py-3 max-w-7xl mx-auto">
+<div class="text-2xl font-black text-primary font-headline">SmartLab Hub</div>
+<div class="hidden md:flex space-x-6">
+<a class="font-bold text-gray-600 hover:text-primary" href="{% url 'marketplace' %}">Marketplace</a>
+<a class="font-bold text-primary border-b-2 border-primary pb-0.5" href="{% url 'maintenance' %}">Maintenance</a>
+<a class="font-bold text-gray-600 hover:text-primary" href="#">Dashboard</a>
+</div>
+<!-- Role‑based navigation links -->
+<div class="flex items-center gap-4">
+    <span class="text-sm font-medium text-slate-700">{{ user.username }}</span>
+    {% if user.role == 'vendor' %}
+        <a href="{% url 'vendor_dashboard' %}" class="px-3 py-1 text-sm bg-blue-600 text-white rounded">Vendor Dashboard</a>
+    {% endif %}
+    {% if user.role == 'admin' %}
+        <a href="/admin/" class="px-3 py-1 text-sm bg-purple-600 text-white rounded">Admin</a>
+    {% endif %}
+    <a href="{% url 'my_bookings' %}" class="px-3 py-1 text-sm bg-green-600 text-white rounded">My Bookings</a>
+    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="px-3 py-1 text-sm bg-red-600 text-white rounded">Logout</button>
+    </form>
+</div>
+</div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-6 py-8">
+<!-- ==================== TOP NAVIGATION TO ADVANCED MAINTENANCE ==================== -->
+<div class="flex justify-end mb-4">
+    <a href="{% url 'maintenance2' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-semibold hover:bg-teal-700 transition">
+        <span class="material-symbols-outlined text-base">speed</span>
+        Advanced Maintenance Dashboard
+    </a>
+</div>
+
+<!-- Stats Cards (unchanged) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+<h3 class="text-gray-500 text-sm uppercase tracking-wider">Total Assets</h3>
+<div class="text-3xl font-bold text-primary mt-2">142</div>
+<div class="text-green-600 text-sm mt-1">+4% from last month</div>
+</div>
+<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+<h3 class="text-gray-500 text-sm uppercase tracking-wider">Calibration Compliance</h3>
+<div class="text-3xl font-bold text-primary mt-2">98.2%</div>
+<div class="w-full bg-gray-200 h-1.5 rounded-full mt-2"><div class="bg-secondary h-full w-[98.2%] rounded-full"></div></div>
+</div>
+<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+<h3 class="text-gray-500 text-sm uppercase tracking-wider">Active Downtime</h3>
+<div class="text-3xl font-bold text-red-600 mt-2">04h 12m</div>
+<div class="text-gray-500 text-sm mt-1">2 units offline</div>
+</div>
+<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+<h3 class="text-gray-500 text-sm uppercase tracking-wider">Next Calibration</h3>
+<div class="text-xl font-bold text-primary mt-2">Mass Spectrometer X-900</div>
+<div class="text-gray-500 text-sm mt-1">In 48 hours</div>
+</div>
+</div>
+
+<!-- Equipment Fleet Status -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+<div class="px-6 py-4 border-b border-gray-100">
+<h2 class="text-xl font-bold text-primary">Equipment Fleet Status</h2>
+</div>
+<div class="divide-y divide-gray-100">
+<!-- Item 1 -->
+<div class="p-6 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-2xl">biotech</span>
+</div>
+<div>
+<div class="font-bold text-gray-800">Ultra-Centrifuge G-Force V3</div>
+<div class="text-sm text-gray-500">Serial: #SC-90210-A</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Status</div>
+<div class="text-sm font-semibold text-green-600">Active</div>
+</div>
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Last Calibration</div>
+<div class="text-sm font-semibold text-gray-800">Oct 12, 2023</div>
+</div>
+<a href="{% url 'booking' equipment_id=1 %}" class="px-4 py-2 bg-primary text-white text-xs font-bold uppercase rounded-lg hover:bg-primary/90">Book Now</a>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-6 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-2xl">science</span>
+</div>
+<div>
+<div class="font-bold text-gray-800">Automated Pipetting System</div>
+<div class="text-sm text-gray-500">Serial: #APS-4422-B</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Status</div>
+<div class="text-sm font-semibold text-yellow-600">In Maintenance</div>
+</div>
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Last Calibration</div>
+<div class="text-sm font-semibold text-gray-800">Nov 05, 2023</div>
+</div>
+<a href="{% url 'booking' equipment_id=2 %}" class="px-4 py-2 bg-primary text-white text-xs font-bold uppercase rounded-lg hover:bg-primary/90">Book Now</a>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-6 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-2xl">ac_unit</span>
+</div>
+<div>
+<div class="font-bold text-gray-800">Cryogenic Storage Unit -80C</div>
+<div class="text-sm text-gray-500">Serial: #CRYO-FREEZE-7</div>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Status</div>
+<div class="text-sm font-semibold text-red-600">Needs Calibration</div>
+</div>
+<div class="text-right">
+<div class="text-xs text-gray-500 uppercase">Last Calibration</div>
+<div class="text-sm font-semibold text-gray-800">Jan 14, 2023</div>
+</div>
+<a href="{% url 'booking' equipment_id=3 %}" class="px-4 py-2 bg-primary text-white text-xs font-bold uppercase rounded-lg hover:bg-primary/90">Book Now</a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== BOTTOM NAVIGATION TO ADVANCED MAINTENANCE ==================== -->
+<div class="flex justify-center mt-12">
+    <a href="{% url 'maintenance2' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-lg text-sm font-semibold hover:bg-teal-700 transition shadow-md">
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+        Go to Advanced Maintenance Hub
+    </a>
+</div>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 mt-12 py-6 text-center text-sm text-gray-500">
+© 2026 SmartLab Hub. Clinical Precision Guaranteed.
+</footer>
+</body>
+</html>

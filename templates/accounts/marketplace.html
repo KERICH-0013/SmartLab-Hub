@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartLab Hub - Marketplace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary": "#211200",
+              "on-primary-container": "#8192a7",
+              "primary": "#041627",
+              "outline-variant": "#c4c6cd",
+              "on-primary-fixed": "#0b1d2d",
+              "on-surface-variant": "#44474c",
+              "primary-container": "#1a2b3c",
+              "on-primary": "#ffffff",
+              "inverse-surface": "#2e3132",
+              "primary-fixed": "#d2e4fb",
+              "tertiary-container": "#38260b",
+              "on-tertiary-fixed-variant": "#584326",
+              "error": "#ba1a1a",
+              "secondary-container": "#81f3e5",
+              "error-container": "#ffdad6",
+              "secondary-fixed-dim": "#66d9cc",
+              "surface-container-high": "#e6e8e9",
+              "outline": "#74777d",
+              "tertiary-fixed-dim": "#e1c29b",
+              "on-secondary-fixed-variant": "#005049",
+              "secondary": "#006a62",
+              "surface-tint": "#4f6073",
+              "on-secondary-container": "#006f66",
+              "on-error-container": "#93000a",
+              "on-primary-fixed-variant": "#38485a",
+              "tertiary-fixed": "#feddb5",
+              "primary-fixed-dim": "#b7c8de",
+              "inverse-primary": "#b7c8de",
+              "surface-container-low": "#f2f4f5",
+              "background": "#f8fafb",
+              "on-background": "#191c1d",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed": "#281802",
+              "on-secondary": "#ffffff",
+              "surface-container": "#eceeef",
+              "on-error": "#ffffff",
+              "on-surface": "#191c1d",
+              "surface-dim": "#d8dadb",
+              "on-tertiary": "#ffffff",
+              "surface-bright": "#f8fafb",
+              "surface-variant": "#e1e3e4",
+              "on-secondary-fixed": "#00201d",
+              "surface": "#f8fafb",
+              "on-tertiary-container": "#a88c69",
+              "surface-container-highest": "#e1e3e4",
+              "inverse-on-surface": "#eff1f2",
+              "secondary-fixed": "#84f5e8"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-background font-body text-on-background selection:bg-secondary/30">
+<!-- TopNavBar Implementation -->
+<header class="sticky top-0 z-50 w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/20 dark:border-slate-800/20 shadow-sm dark:shadow-none">
+<nav class="flex items-center justify-between px-6 py-4 max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-slate-900 dark:text-white font-headline">SmartLab Hub</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="font-manrope tracking-tight text-sm font-medium transition-colors duration-200 text-cyan-600 dark:text-cyan-400 border-b-2 border-cyan-600 dark:border-cyan-400 pb-1" href="{% url 'marketplace' %}">Marketplace</a>
+<a class="font-manrope tracking-tight text-sm font-medium transition-colors duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100" href="{% url 'maintenance' %}">Maintenance</a>
+<a class="font-manrope tracking-tight text-sm font-medium transition-colors duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100" href="#">Dashboard</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex items-center bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant/20">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs w-48 font-label" placeholder="Search equipment..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-all">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+<div class="h-6 w-[1px] bg-outline-variant/30 mx-2"></div>
+<!-- Role‑based navigation links -->
+<div class="flex items-center gap-4">
+    <span class="text-sm font-medium text-slate-700">{{ user.username }}</span>
+    {% if user.role == 'vendor' %}
+        <a href="{% url 'vendor_dashboard' %}" class="px-3 py-1 text-sm bg-blue-600 text-white rounded">Vendor Dashboard</a>
+    {% endif %}
+    {% if user.role == 'admin' %}
+        <a href="/admin/" class="px-3 py-1 text-sm bg-purple-600 text-white rounded">Admin</a>
+    {% endif %}
+    <a href="{% url 'my_bookings' %}" class="px-3 py-1 text-sm bg-green-600 text-white rounded">My Bookings</a>
+    <!-- Logout form (POST) instead of GET link -->
+    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="px-3 py-1 text-sm bg-red-600 text-white rounded">Logout</button>
+    </form>
+</div>
+</div>
+</nav>
+</header>
+<main class="max-w-screen-2xl mx-auto px-6 py-8">
+<!-- Marketplace Title & Hero Context -->
+<div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl md:text-5xl font-extrabold font-headline tracking-tighter text-primary mb-2">Scientific Marketplace</h1>
+<p class="text-on-surface-variant max-w-xl font-body">Precision instruments curated for top-tier research institutions. Rent professional grade lab equipment with clinical reliability.</p>
+</div>
+<div class="flex items-center gap-2 text-sm font-label text-on-surface-variant bg-surface-container-low px-4 py-2 rounded-full">
+<span class="material-symbols-outlined text-secondary text-lg">verified_user</span>
+<span>Verified Laboratory Partners</span>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- Sidebar Filters -->
+<aside class="w-full lg:w-72 shrink-0 space-y-8">
+<section>
+<h3 class="font-headline font-bold text-sm tracking-tight text-primary uppercase mb-4">Equipment Category</h3>
+<div class="space-y-2">
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input checked="" class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Microscopes</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Centrifuges</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Spectrometers</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Incubators</span>
+</label>
+</div>
+</section>
+<section>
+<h3 class="font-headline font-bold text-sm tracking-tight text-primary uppercase mb-4">Condition</h3>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1.5 rounded-full border border-outline-variant/30 text-xs font-medium bg-primary text-on-primary">All</button>
+<button class="px-3 py-1.5 rounded-full border border-outline-variant/30 text-xs font-medium text-on-surface hover:border-secondary transition-colors">New</button>
+<button class="px-3 py-1.5 rounded-full border border-outline-variant/30 text-xs font-medium text-on-surface hover:border-secondary transition-colors">Refurbished</button>
+</div>
+</section>
+<section>
+<h3 class="font-headline font-bold text-sm tracking-tight text-primary uppercase mb-4">Rental Price Range</h3>
+<div class="px-2">
+<input class="w-full h-1.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-secondary" type="range"/>
+<div class="flex justify-between mt-3 text-xs font-label text-on-surface-variant">
+<span>Sh 1500/day</span>
+<span>Sh 260,000/day</span>
+</div>
+</div>
+</section>
+<section>
+<h3 class="font-headline font-bold text-sm tracking-tight text-primary uppercase mb-4">Availability Date</h3>
+<div class="relative">
+<input class="w-full bg-surface-container-lowest border-outline-variant/20 rounded-lg text-sm font-label p-3 focus:ring-secondary focus:border-secondary" type="date"/>
+</div>
+</section>
+<button class="w-full py-3 bg-surface-container-high text-primary font-bold text-sm rounded hover:bg-surface-dim transition-colors uppercase tracking-widest">Clear All Filters</button>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 space-y-8">
+<!-- Grid Controls -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-surface-container-low rounded-xl">
+<div class="text-sm font-label text-on-surface-variant">
+                        Showing <span class="font-bold text-primary">1-12</span> of 48 results
+                    </div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="text-xs font-label text-on-surface-variant">Sort by:</span>
+<select class="bg-transparent border-none text-sm font-bold text-primary focus:ring-0 p-0 pr-6">
+<option>Newest Arrivals</option>
+<option>Price: Low to High</option>
+<option>Price: High to Low</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Equipment Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="Laboratory Microscope" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="High-end laboratory microscope on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADboh8mINNPN8VmOxdJL-RRFXOcPrx-rSh1YjUUnXxCKXvD8IybdSCcRJXe0z7rDM2lM6sLMTSNjgFp5e3ZcS22P8vV9-OaJUsPb8Kjxre8SJNZr0IQI7ObAaDPg5ivwZVZmbEsBUxArfXfWpd8UjHx2790EHam-on2XSy42s0PhS2YUl0hhjS4hpVc_R5rmliBGh5oLuO7QqIphYLMZE5FI6vSUHG1XSIlGN1LipqVtMnAvuhtKPaLs-EWlA7fKOFCza8QROq0ps"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-secondary text-on-secondary text-[10px] font-bold uppercase tracking-wider rounded">New</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">Kenya Medical Research Institute</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1">Microscope</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 44,850</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=1 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="High speed centrifuge" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Modern laboratory centrifuge machine clinical equipment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUZ7yR-SAOQR2JN8F-hpmfz9uN1_pG1qrSOz20tOCc4OzmmkLID9L5FEXM6D8nTmAteZInXhUFke0uXvQG_u9n5TTJHbFCLL14dd75-v4zrujnrno80iJdX2H4fTkHxhnzHwkOMbuMW3pxRbCPK-tfsIEyYtTQIh-tEOPpDncFwx8gI4o3QuD1mjGCdD30xbhLZV1HBAtIIKceIB_QapfP_dfle7to51XAizxRdNYZMI9y1GB87kjI2yj27ZgxlOLuYt_5efCy5Xk"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-wider rounded">Refurbished</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">University of Nairob</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1">Centrifuge</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 12,000</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=2 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="Scientific Incubator" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="CO2 incubator for cell culture research" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-P-y4zAo93W8meb3C6I-wmiCyrOVCJE1ztm9C0iR4tIevHBbtks95fu0CMsl0fqEkgycltkjYtEAG0ttN4KtDn5s0mI00ka4jdlufhYUPklCfJIQLpP1scGEsmLvkgpsvKXopROJTQP0QjApJZRYNH57DGwTkQ8gsueE_9oWexXhQXF6exQYyks2eB8pFKU7PDGjOwxDbxdyNGKADmShBRzRwNXH57e2FdSaz3eVwhCPWx6CCkBcq5SavgQl4iw1JGmp0er7Esao"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-secondary text-on-secondary text-[10px] font-bold uppercase tracking-wider rounded">New</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">Kenyatta University</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1">Thermo Scientific Incubator</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 21,000</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=3 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="Spectrometer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Precision spectrometer for chemical analysis" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRb0kRkfCYqfPRIs2Slt3yEjeK15Lm0niGAIwRf32R_C-BKrFpHTsL9aPtPc0wCZMgzwgMrHUNRfrOeodyPU41tOkE-mDuXZNpfEIDlt72n5brEwBevuk4u-Z9sAz9oWQHdqHWkS5UliRQx-RHkUULY6blXQduJJio88cLbe_KgCQufjYJRx8Prkx98cmuPTSBb1tFsx5OcKdtwJo44NaC5WxrENZ7e-3z4OgkQOyR4yxjPeoncdifUhOv_73ZEr2fYfm05ZacLM4"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-wider rounded">Used</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">Reserch Institute</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1">Shimadzu UV-1900i</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 24,000</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=4 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="Laboratory Freezer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Ultra-low temperature laboratory freezer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAa_98mipcgq5m2d-xkyikQNV1M7_RC4GCxMB9f_OcAweKhR0pJPq0qFDUA4CCusk06yFwra3GzQoABaRAqztKYkEkxRP8mWwMY2gNTv87ItAMSOYhofKXWhQs2Ybv_i1exhYgBh2I0GdgZ3Xvfg7DJnFVQjQBaNH5wDV1t6enDHPSwDzyPB5DoN9VEX20D4xurA74UJWrK20W4VvTyBQ5XlcF_r4PRP88Kz-ethTrlKinmMWNpUpOqB2cdy6YCvesUvFdUxVi9BKI"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-secondary text-on-secondary text-[10px] font-bold uppercase tracking-wider rounded">New</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">Jomo Kenyatta University of Agriculture and Technology</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1"> Ultra-Low Freezer</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 41,000</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=5 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+<img alt="Lab Scale" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="High precision analytical laboratory scale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQgE4RY2Enldhe0MJESD9bT1kPVR4FixcIF1oNegS26FPu---jl8AushSl2vN0qkSHBgWgHaZ0aS95b3WkSGFIzI_4QEVWew1b-AwiF4mvTZtJUiBAgIukunNVVgZD9Y86KDDab8rsPVJSCqGPRSUqxlrxa0suEfOScZOrxDexTnxf1wEHSBRR3PHpSWHAjZTp7wm02FOXN7AxzmJOJ7cNa9rKeX89cmfxE7GJ3NvkgvbKhOzzhJBMbOLs8tqnduHN_fQO0YyMBoE"/>
+<div class="absolute top-4 right-4">
+<span class="px-2 py-1 bg-primary-container text-on-primary-container text-[10px] font-bold uppercase tracking-wider rounded">Refurbished</span>
+</div>
+</div>
+<div class="p-6 flex-1 flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-secondary text-base">location_on</span>
+<span class="text-xs font-label text-on-surface-variant">Kenya Bureau of Standards</span>
+</div>
+<h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1"> Balance</h2>
+<div class="mb-6">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-extrabold text-primary">Sh 7,500</span>
+<span class="text-xs font-label text-on-surface-variant">/ day</span>
+</div>
+</div>
+<div class="mt-auto flex items-center gap-3">
+<a href="{% url 'rental' equipment_id=6 %}" class="flex-1">
+<button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+</a>
+<button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- -------------------------------------------------------------------------- -->
+<!-- NEW: Vendor Added Equipment (appears at the bottom) -->
+{% if real_equipment %}
+<div class="mt-16">
+    <h2 class="text-2xl font-bold text-primary mb-6">Recently Added by Laboratories</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for item in real_equipment %}
+        <div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+            <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                {% else %}
+                <img src="https://via.placeholder.com/400x300?text=No+Image" class="w-full h-full object-cover">
+                {% endif %}
+                <div class="absolute top-4 right-4">
+                    <span class="px-2 py-1 bg-secondary text-on-secondary text-[10px] font-bold uppercase tracking-wider rounded">
+                        {% if item.listing_type == 'rent' %}For Rent{% elif item.listing_type == 'sale' %}For Sale{% else %}Rent &amp; Sale{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="material-symbols-outlined text-secondary text-base">location_on</span>
+                    <span class="text-xs font-label text-on-surface-variant">{{ item.location }}</span>
+                </div>
+                <h2 class="font-headline font-bold text-lg text-primary mb-2 line-clamp-1">{{ item.name }}</h2>
+                <div class="mb-6">
+                    {% if item.listing_type == 'rent' or item.listing_type == 'both' %}
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-2xl font-extrabold text-primary">Sh {{ item.price_per_day }}</span>
+                        <span class="text-xs font-label text-on-surface-variant">/ day</span>
+                    </div>
+                    {% endif %}
+                    {% if item.listing_type == 'sale' or item.listing_type == 'both' %}
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span class="text-2xl font-extrabold text-primary">Sh {{ item.sale_price }}</span>
+                        <span class="text-xs font-label text-on-surface-variant">(one time)</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="mt-auto flex items-center gap-3">
+                    {% if item.listing_type == 'rent' or item.listing_type == 'both' %}
+                    <a href="{% url 'rental' equipment_id=item.id %}" class="flex-1">
+                        <button class="w-full py-2.5 bg-primary text-on-primary text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Rent Now</button>
+                    </a>
+                    {% endif %}
+                    {% if item.listing_type == 'sale' or item.listing_type == 'both' %}
+                    <a href="{% url 'purchase' equipment_id=item.id %}" class="flex-1">
+                        <button class="w-full py-2.5 bg-green-600 text-white text-xs font-bold uppercase tracking-widest rounded hover:opacity-90 transition-opacity">Buy Now</button>
+                    </a>
+                    {% endif %}
+                    <button class="p-2.5 border border-outline-variant/30 text-primary hover:bg-surface-container-low transition-colors rounded">
+                        <span class="material-symbols-outlined">visibility</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+<!-- -------------------------------------------------------------------------- -->
+<!-- Pagination -->
+<nav class="flex items-center justify-center gap-2 py-12">
+<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded bg-primary text-on-primary text-sm font-bold">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">3</button>
+<span class="px-2 text-outline-variant">...</span>
+<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">8</button>
+<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</nav>
+</div>
+</div>
+</main>
+<!-- Footer Implementation -->
+<footer class="bg-slate-50 dark:bg-slate-950 w-full border-t border-slate-200 dark:border-slate-800">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 py-12 gap-6 w-full max-w-screen-2xl mx-auto">
+<div class="flex flex-col items-center md:items-start gap-4">
+<span class="font-manrope font-bold text-slate-900 dark:text-white text-lg">SmartLab Hub</span>
+<p class="font-inter text-xs tracking-wide text-slate-500 dark:text-slate-400">© 2026 SmartLab Hub. Clinical Precision.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-inter text-xs tracking-wide text-slate-500 dark:text-slate-400 hover:text-cyan-500 transition-colors" href="#">About</a>
+<a class="font-inter text-xs tracking-wide text-slate-500 dark:text-slate-400 hover:text-cyan-500 transition-colors" href="#">Contact</a>
+<a class="font-inter text-xs tracking-wide text-slate-500 dark:text-slate-400 hover:text-cyan-500 transition-colors" href="#">Privacy Policy</a>
+<a class="font-inter text-xs tracking-wide text-slate-500 dark:text-slate-400 hover:text-cyan-500 transition-colors" href="#">Terms of Service</a>
+</div>
+<div class="flex gap-4">
+<a class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-high text-primary hover:bg-secondary hover:text-on-secondary transition-all" href="#">
+<span class="material-symbols-outlined text-sm">language</span>
+</a>
+<a class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-high text-primary hover:bg-secondary hover:text-on-secondary transition-all" href="#">
+<span class="material-symbols-outlined text-sm">share</span>
+</a>
+</div>
+</div>
+</footer>
+<!-- Next Page Button -->
+<div class="flex justify-center items-center py-8 pb-12">
+    <a href="{% url 'marketplace2' %}">
+        <button class="px-8 py-3 bg-primary text-on-primary font-bold text-sm uppercase tracking-widest rounded-full shadow-md hover:bg-primary/90 hover:shadow-lg transition-all duration-300">
+            Next Page
+        </button>
+    </a>
+</div>
+
+</body></html>
