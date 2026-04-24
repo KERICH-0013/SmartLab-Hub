@@ -31,6 +31,7 @@ urlpatterns = [
     path('maintenance/calibrate/', views.schedule_calibration, name='schedule_calibration'),
     path('maintenance/upload/', views.upload_document, name='upload_document'),
 path('maintenance2/', views.maintenance2, name='maintenance2'),
+   path('checkout/<int:booking_id>/', views.checkout_booking, name='checkout_booking'),
     # Password reset URLs
     path('password-reset/',
          auth_views.PasswordResetView.as_view(template_name='accounts/password_reset.html'),

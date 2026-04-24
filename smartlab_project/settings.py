@@ -4,12 +4,13 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
+# For local development, a default key is fine. In production, set via environment variable.
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fjgo7bddj=m^cjv_w(y82ee242j2g%o6b6+&%=lhw9(^asy$97')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True   # <-- set to True for local development
 
-ALLOWED_HOSTS = ['.vercel.app', '.now.sh', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']   # <-- only localhost
 
 # Application definition
 INSTALLED_APPS = [
@@ -20,11 +21,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts',
+    'sslserver', 
+    'django_extensions',                   # <-- add this line
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',   # ✅ Right after SecurityMiddleware
+    # 'whitenoise.middleware.WhiteNoiseMiddleware',  # <-- remove WhiteNoise for local dev
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -50,16 +53,13 @@ TEMPLATES = [
     },
 ]
 
-# Database – SQLite is temporary; use a cloud database for production
+# Database – SQLite for local development
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-# Uncomment when you have a cloud database (e.g., Neon PostgreSQL)
-# import dj_database_url
-# DATABASES['default'] = dj_database_url.config(default='sqlite:///db.sqlite3')
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -78,10 +78,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATIC_ROOT = BASE_DIR / 'staticfiles_build'           # ✅ Created during build
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # ✅ Use WhiteNoise
+# No STATIC_ROOT needed when DEBUG=True (Django serves static files automatically)
 
-# Media files (user uploads) – Vercel does not persist media; use cloud storage in production
+# Media files (user uploads)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -97,5 +96,5 @@ AUTHENTICATION_BACKENDS = [
 LOGIN_REDIRECT_URL = 'role_redirect'
 LOGOUT_REDIRECT_URL = 'register'
 
-# Email backend (for development; use proper backend in production)
+# Email backend (print emails to console)
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

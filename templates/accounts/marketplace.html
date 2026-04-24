@@ -132,7 +132,7 @@
 <!-- Marketplace Title & Hero Context -->
 <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
 <div>
-<h1 class="text-4xl md:text-5xl font-extrabold font-headline tracking-tighter text-primary mb-2">Scientific Marketplace</h1>
+<h1 class="text-4xl md:text-5xl font-extrabold font-headline tracking-tighter text-primary mb-2">Laboratory Equipment Marketplace</h1>
 <p class="text-on-surface-variant max-w-xl font-body">Precision instruments curated for top-tier research institutions. Rent professional grade lab equipment with clinical reliability.</p>
 </div>
 <div class="flex items-center gap-2 text-sm font-label text-on-surface-variant bg-surface-container-low px-4 py-2 rounded-full">
@@ -147,20 +147,28 @@
 <h3 class="font-headline font-bold text-sm tracking-tight text-primary uppercase mb-4">Equipment Category</h3>
 <div class="space-y-2">
 <label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
-<input checked="" class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<input value="microscopes" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
 <span class="text-sm font-label text-on-surface group-hover:text-primary">Microscopes</span>
 </label>
 <label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
-<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<input value="centrifuges" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
 <span class="text-sm font-label text-on-surface group-hover:text-primary">Centrifuges</span>
 </label>
 <label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
-<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<input value="spectrometers" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
 <span class="text-sm font-label text-on-surface group-hover:text-primary">Spectrometers</span>
 </label>
 <label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
-<input class="rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<input value="incubators" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
 <span class="text-sm font-label text-on-surface group-hover:text-primary">Incubators</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input value="freezers" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Freezers</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-low cursor-pointer transition-colors group">
+<input value="balances" class="filter-checkbox rounded border-outline-variant text-secondary focus:ring-secondary w-4 h-4" type="checkbox"/>
+<span class="text-sm font-label text-on-surface group-hover:text-primary">Balances</span>
 </label>
 </div>
 </section>
@@ -188,14 +196,14 @@
 <input class="w-full bg-surface-container-lowest border-outline-variant/20 rounded-lg text-sm font-label p-3 focus:ring-secondary focus:border-secondary" type="date"/>
 </div>
 </section>
-<button class="w-full py-3 bg-surface-container-high text-primary font-bold text-sm rounded hover:bg-surface-dim transition-colors uppercase tracking-widest">Clear All Filters</button>
+<button class="clear-filters w-full py-3 bg-surface-container-high text-primary font-bold text-sm rounded hover:bg-surface-dim transition-colors uppercase tracking-widest">Clear All Filters</button>
 </aside>
 <!-- Main Content Area -->
 <div class="flex-1 space-y-8">
 <!-- Grid Controls -->
 <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-surface-container-low rounded-xl">
 <div class="text-sm font-label text-on-surface-variant">
-                        Showing <span class="font-bold text-primary">1-12</span> of 48 results
+                        Showing <span id="result-count" class="font-bold text-primary">12</span> of 48 results
                     </div>
 <div class="flex items-center gap-4">
 <div class="flex items-center gap-2">
@@ -210,8 +218,8 @@
 </div>
 <!-- Equipment Grid -->
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-<!-- Card 1 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 1 - Microscope -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="microscopes">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="Laboratory Microscope" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="High-end laboratory microscope on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADboh8mINNPN8VmOxdJL-RRFXOcPrx-rSh1YjUUnXxCKXvD8IybdSCcRJXe0z7rDM2lM6sLMTSNjgFp5e3ZcS22P8vV9-OaJUsPb8Kjxre8SJNZr0IQI7ObAaDPg5ivwZVZmbEsBUxArfXfWpd8UjHx2790EHam-on2XSy42s0PhS2YUl0hhjS4hpVc_R5rmliBGh5oLuO7QqIphYLMZE5FI6vSUHG1XSIlGN1LipqVtMnAvuhtKPaLs-EWlA7fKOFCza8QROq0ps"/>
 <div class="absolute top-4 right-4">
@@ -240,8 +248,8 @@
 </div>
 </div>
 </div>
-<!-- Card 2 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 2 - Centrifuge -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="centrifuges">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="High speed centrifuge" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Modern laboratory centrifuge machine clinical equipment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUZ7yR-SAOQR2JN8F-hpmfz9uN1_pG1qrSOz20tOCc4OzmmkLID9L5FEXM6D8nTmAteZInXhUFke0uXvQG_u9n5TTJHbFCLL14dd75-v4zrujnrno80iJdX2H4fTkHxhnzHwkOMbuMW3pxRbCPK-tfsIEyYtTQIh-tEOPpDncFwx8gI4o3QuD1mjGCdD30xbhLZV1HBAtIIKceIB_QapfP_dfle7to51XAizxRdNYZMI9y1GB87kjI2yj27ZgxlOLuYt_5efCy5Xk"/>
 <div class="absolute top-4 right-4">
@@ -270,8 +278,8 @@
 </div>
 </div>
 </div>
-<!-- Card 3 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 3 - Incubator -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="incubators">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="Scientific Incubator" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="CO2 incubator for cell culture research" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-P-y4zAo93W8meb3C6I-wmiCyrOVCJE1ztm9C0iR4tIevHBbtks95fu0CMsl0fqEkgycltkjYtEAG0ttN4KtDn5s0mI00ka4jdlufhYUPklCfJIQLpP1scGEsmLvkgpsvKXopROJTQP0QjApJZRYNH57DGwTkQ8gsueE_9oWexXhQXF6exQYyks2eB8pFKU7PDGjOwxDbxdyNGKADmShBRzRwNXH57e2FdSaz3eVwhCPWx6CCkBcq5SavgQl4iw1JGmp0er7Esao"/>
 <div class="absolute top-4 right-4">
@@ -300,8 +308,8 @@
 </div>
 </div>
 </div>
-<!-- Card 4 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 4 - Spectrometer -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="spectrometers">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="Spectrometer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Precision spectrometer for chemical analysis" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRb0kRkfCYqfPRIs2Slt3yEjeK15Lm0niGAIwRf32R_C-BKrFpHTsL9aPtPc0wCZMgzwgMrHUNRfrOeodyPU41tOkE-mDuXZNpfEIDlt72n5brEwBevuk4u-Z9sAz9oWQHdqHWkS5UliRQx-RHkUULY6blXQduJJio88cLbe_KgCQufjYJRx8Prkx98cmuPTSBb1tFsx5OcKdtwJo44NaC5WxrENZ7e-3z4OgkQOyR4yxjPeoncdifUhOv_73ZEr2fYfm05ZacLM4"/>
 <div class="absolute top-4 right-4">
@@ -330,8 +338,8 @@
 </div>
 </div>
 </div>
-<!-- Card 5 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 5 - Ultra-Low Freezer -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="freezers">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="Laboratory Freezer" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Ultra-low temperature laboratory freezer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAa_98mipcgq5m2d-xkyikQNV1M7_RC4GCxMB9f_OcAweKhR0pJPq0qFDUA4CCusk06yFwra3GzQoABaRAqztKYkEkxRP8mWwMY2gNTv87ItAMSOYhofKXWhQs2Ybv_i1exhYgBh2I0GdgZ3Xvfg7DJnFVQjQBaNH5wDV1t6enDHPSwDzyPB5DoN9VEX20D4xurA74UJWrK20W4VvTyBQ5XlcF_r4PRP88Kz-ethTrlKinmMWNpUpOqB2cdy6YCvesUvFdUxVi9BKI"/>
 <div class="absolute top-4 right-4">
@@ -360,8 +368,8 @@
 </div>
 </div>
 </div>
-<!-- Card 6 -->
-<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+<!-- Card 6 - Balance -->
+<div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="balances">
 <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
 <img alt="Lab Scale" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="High precision analytical laboratory scale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQgE4RY2Enldhe0MJESD9bT1kPVR4FixcIF1oNegS26FPu---jl8AushSl2vN0qkSHBgWgHaZ0aS95b3WkSGFIzI_4QEVWew1b-AwiF4mvTZtJUiBAgIukunNVVgZD9Y86KDDab8rsPVJSCqGPRSUqxlrxa0suEfOScZOrxDexTnxf1wEHSBRR3PHpSWHAjZTp7wm02FOXN7AxzmJOJ7cNa9rKeX89cmfxE7GJ3NvkgvbKhOzzhJBMbOLs8tqnduHN_fQO0YyMBoE"/>
 <div class="absolute top-4 right-4">
@@ -398,7 +406,7 @@
     <h2 class="text-2xl font-bold text-primary mb-6">Recently Added by Laboratories</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {% for item in real_equipment %}
-        <div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg">
+        <div class="group bg-surface-container-lowest overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-transparent hover:border-secondary/20 rounded-lg" data-category="{{ item.category|lower }}">
             <div class="aspect-[4/3] relative overflow-hidden bg-slate-50">
                 {% if item.image %}
                 <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
@@ -453,19 +461,19 @@
 </div>
 {% endif %}
 <!-- -------------------------------------------------------------------------- -->
-<!-- Pagination -->
+<!-- UPDATED PAGINATION: 1 is current, 2 links to marketplace2, > also links to marketplace2 -->
 <nav class="flex items-center justify-center gap-2 py-12">
-<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant">
-<span class="material-symbols-outlined">chevron_left</span>
-</button>
-<button class="w-10 h-10 flex items-center justify-center rounded bg-primary text-on-primary text-sm font-bold">1</button>
-<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">2</button>
-<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">3</button>
-<span class="px-2 text-outline-variant">...</span>
-<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">8</button>
-<button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant">
-<span class="material-symbols-outlined">chevron_right</span>
-</button>
+    <button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant cursor-not-allowed opacity-50">
+        <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+    <button class="w-10 h-10 flex items-center justify-center rounded bg-primary text-on-primary text-sm font-bold">1</button>
+    <a href="{% url 'marketplace2' %}" class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">2</a>
+    <button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">3</button>
+    <span class="px-2 text-outline-variant">...</span>
+    <button class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-sm font-medium text-on-surface-variant">8</button>
+    <a href="{% url 'marketplace2' %}" class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant/20 hover:bg-surface-container-low transition-colors text-on-surface-variant">
+        <span class="material-symbols-outlined">chevron_right</span>
+    </a>
 </nav>
 </div>
 </div>
@@ -493,7 +501,7 @@
 </div>
 </div>
 </footer>
-<!-- Next Page Button -->
+<!-- Next Page Button (already existing, keep as is) -->
 <div class="flex justify-center items-center py-8 pb-12">
     <a href="{% url 'marketplace2' %}">
         <button class="px-8 py-3 bg-primary text-on-primary font-bold text-sm uppercase tracking-widest rounded-full shadow-md hover:bg-primary/90 hover:shadow-lg transition-all duration-300">
@@ -502,4 +510,43 @@
     </a>
 </div>
 
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.filter-checkbox');
+    const equipmentCards = document.querySelectorAll('[data-category]');
+    const resultSpan = document.getElementById('result-count');
+
+    function filterEquipment() {
+      const selected = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+      let visible = 0;
+      equipmentCards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (selected.length === 0 || selected.includes(cardCat)) {
+          card.style.display = '';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (resultSpan) {
+        resultSpan.textContent = visible;
+      }
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', filterEquipment));
+    filterEquipment(); // initial run
+
+    const clearBtn = document.querySelector('.clear-filters');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function() {
+        checkboxes.forEach(cb => cb.checked = false);
+        filterEquipment();
+      });
+    }
+  });
+</script>
 </body></html>

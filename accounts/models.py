@@ -1,8 +1,9 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
-from datetime import datetime  # needed for duration_hours
+from datetime import datetime
 
+# ====================== CUSTOM USER MODEL ======================
 class User(AbstractUser):
     email = models.EmailField(unique=True)
     ROLE_CHOICES = [
@@ -11,11 +12,13 @@ class User(AbstractUser):
         ('admin', 'Admin'),
     ]
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='customer')
+    bank_balance = models.DecimalField(max_digits=12, decimal_places=2, default=100000.00)
 
     def __str__(self):
         return self.username
 
 
+# ====================== BOOKING MODEL ======================
 class Booking(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -37,6 +40,7 @@ class Booking(models.Model):
         return f"{self.user.username} - {self.equipment_name} ({self.start_date} to {self.end_date})"
 
 
+# ====================== EQUIPMENT MODEL ======================
 class Equipment(models.Model):
     LISTING_TYPES = [
         ('rent', 'Rent'),
@@ -61,12 +65,13 @@ class Equipment(models.Model):
         return f"{self.name} by {self.owner.username}"
 
 
+# ====================== TRANSACTION MODEL ======================
 class Transaction(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     card_number = models.CharField(max_length=19)  # last 4 digits stored
     card_type = models.CharField(max_length=20)
-    status = models.CharField(max_length=20)  # success, failed
+    status = models.CharField(max_length=20)
     transaction_date = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

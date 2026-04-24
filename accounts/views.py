@@ -7,10 +7,12 @@ from datetime import datetime
 from .models import Booking, Equipment, Transaction, MaintenanceLog, CalibrationSchedule, DowntimeRecord, EquipmentDocument
 from .decorators import vendor_required
 from django.utils import timezone
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
 import csv
+import re
+from calendar import monthrange
 
-# Dummy equipment data (for backward compatibility, you may remove later)
+# Dummy equipment data (fallback)
 EQUIPMENT = {
     1: {'name': 'Zeiss Axio Observer 7', 'price_per_day': 44850},
     2: {'name': 'Eppendorf 5425 Centrifuge', 'price_per_day': 12000},
@@ -63,17 +65,12 @@ def marketplace(request):
 def marketplace2(request):
     return render(request, 'accounts/marketplace2.html', {'user': request.user})
 
-# ======================== SIMPLE MAINTENANCE DASHBOARD ========================
 @login_required
 def maintenance(request):
-    # Simple version – just renders the basic maintenance.html template
     return render(request, 'accounts/maintenance.html', {'user': request.user})
-# ==============================================================================
 
-# ======================== ADVANCED MAINTENANCE DASHBOARD ========================
 @login_required
 def maintenance2(request):
-    # Allow admin, vendor, and customer roles (all authenticated users)
     if request.user.role not in ['admin', 'vendor', 'customer']:
         messages.error(request, 'Access denied.')
         return redirect('marketplace')
@@ -123,40 +120,39 @@ def maintenance2(request):
         'user': request.user,
     }
     return render(request, 'accounts/maintenance2.html', context)
-# ==============================================================================
 
-# ======================== BOOKING VIEW ========================
 @login_required
 def booking(request, equipment_id):
-    context = {
-        'user': request.user,
-        'equipment_id': equipment_id,
-    }
-    return render(request, 'accounts/booking.html', context)
-# ====================================================================
+    return render(request, 'accounts/booking.html', {'user': request.user, 'equipment_id': equipment_id})
 
 @login_required
 def equipment_detail(request, equipment_id):
-    equip = EQUIPMENT.get(equipment_id, {})
-    context = {
-        'user': request.user,
-        'equipment_id': equipment_id,
-        'equipment': {
-            'name': equip.get('name', 'Equipment'),
-            'price': equip.get('price_per_day', 0),
-        }
-    }
+    try:
+        equip = Equipment.objects.get(id=equipment_id, is_active=True)
+        context = {'user': request.user, 'equipment': equip}
+    except Equipment.DoesNotExist:
+        if equipment_id in EQUIPMENT:
+            equip = EQUIPMENT[equipment_id]
+            context = {'user': request.user, 'equipment_id': equipment_id,
+                       'equipment': {'name': equip['name'], 'price': equip['price_per_day']}}
+        else:
+            raise Http404("Equipment not found")
     return render(request, 'accounts/equipment_detail.html', context)
 
 @login_required
 def rental(request, equipment_id):
-    equip = EQUIPMENT.get(equipment_id)
-    if not equip:
-        messages.error(request, 'Equipment not found.')
-        return redirect('marketplace')
+    try:
+        equip = Equipment.objects.get(id=equipment_id, is_active=True)
+        is_db = True
+    except Equipment.DoesNotExist:
+        if equipment_id in EQUIPMENT:
+            equip = EQUIPMENT[equipment_id]
+            is_db = False
+        else:
+            messages.error(request, 'Equipment not found.')
+            return redirect('marketplace')
 
     if request.method == 'POST':
-        print("=== RENTAL POST RECEIVED ===")
         start_date = request.POST.get('start_date')
         end_date = request.POST.get('end_date')
 
@@ -185,7 +181,14 @@ def rental(request, equipment_id):
             messages.error(request, 'This equipment is already booked.')
             return redirect('rental', equipment_id=equipment_id)
 
-        total_price = days * equip['price_per_day']
+        if is_db:
+            price_per_day = equip.price_per_day
+            name = equip.name
+        else:
+            price_per_day = equip['price_per_day']
+            name = equip['name']
+
+        total_price = days * price_per_day
 
         Booking.objects.filter(
             user=request.user,
@@ -197,7 +200,7 @@ def rental(request, equipment_id):
 
         pending_booking = Booking.objects.create(
             user=request.user,
-            equipment_name=equip['name'],
+            equipment_name=name,
             equipment_id=equipment_id,
             start_date=start_date,
             end_date=end_date,
@@ -209,7 +212,7 @@ def rental(request, equipment_id):
         request.session['pending_booking_id'] = pending_booking.id
         request.session['rental_details'] = {
             'equipment_id': equipment_id,
-            'equipment_name': equip['name'],
+            'equipment_name': name,
             'start_date': start_date,
             'end_date': end_date,
             'days': days,
@@ -217,8 +220,28 @@ def rental(request, equipment_id):
         }
         return redirect('payment')
 
-    return render(request, 'accounts/rental.html', {'equipment': equip})
+    if is_db:
+        template_equip = equip
+    else:
+        template_equip = type('DummyEquipment', (), {'name': equip['name'], 'price_per_day': equip['price_per_day']})()
+    return render(request, 'accounts/rental.html', {'equipment': template_equip})
 
+# ========== LUHN CHECK FUNCTION ==========
+def luhn_check(card_number):
+    """Luhn algorithm to validate card number"""
+    digits = [int(d) for d in card_number if d.isdigit()]
+    if len(digits) != 16:
+        return False
+    checksum = 0
+    for i, d in enumerate(reversed(digits)):
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        checksum += d
+    return checksum % 10 == 0
+
+# ========== UPDATED PAYMENT VIEW WITH BALANCE CHECK ==========
 @login_required
 def payment(request):
     rental_details = request.session.get('rental_details')
@@ -227,12 +250,44 @@ def payment(request):
         return redirect('marketplace')
 
     if request.method == 'POST':
-        card_number = request.POST.get('card_number')
+        card_number = request.POST.get('card_number', '').replace(' ', '').replace('-', '')
+        expiry_month = request.POST.get('expiry_month')
+        expiry_year = request.POST.get('expiry_year')
+        cvv = request.POST.get('cvv')
 
-        if not card_number or len(card_number) < 16:
-            messages.error(request, 'Invalid card number.')
+        # 1. Card number validation (Luhn)
+        errors = []
+        if not card_number or not card_number.isdigit() or len(card_number) != 16:
+            errors.append('Card number must be 16 digits.')
+        elif not luhn_check(card_number):
+            errors.append('Invalid card number (Luhn check failed).')
+
+        # 2. Expiry validation
+        if not expiry_month or not expiry_year:
+            errors.append('Expiry date is required.')
+        else:
+            try:
+                month = int(expiry_month)
+                year = int(expiry_year)
+                current_year = datetime.now().year % 100
+                current_month = datetime.now().month
+                if month < 1 or month > 12:
+                    errors.append('Invalid expiry month.')
+                elif year < current_year or (year == current_year and month < current_month):
+                    errors.append('Card has expired.')
+            except ValueError:
+                errors.append('Invalid expiry date.')
+
+        # 3. CVV validation
+        if not cvv or not cvv.isdigit() or len(cvv) not in [3, 4]:
+            errors.append('CVV must be 3 or 4 digits.')
+
+        if errors:
+            for err in errors:
+                messages.error(request, err)
             return redirect('payment')
 
+        # 4. Detect card type from first digit
         first_digit = card_number[0]
         if first_digit == '4':
             card_type = 'Visa'
@@ -243,15 +298,20 @@ def payment(request):
         else:
             card_type = 'Unknown'
 
-        def luhn_check(card):
-            return len(card) == 16 and card.isdigit()
+        amount = float(rental_details['total_price'])
 
-        if not luhn_check(card_number.replace(' ', '')):
-            messages.error(request, 'Invalid card number.')
+        # 5. REALISTIC BANK SIMULATION: check user's balance
+        user_balance = request.user.bank_balance  # from the new field
+
+        if user_balance < amount:
+            messages.error(request, f'Insufficient funds. Your balance is KES {user_balance:.2f}.')
             return redirect('payment')
 
-        amount = rental_details['total_price']
+        # 6. Deduct balance
+        request.user.bank_balance -= amount
+        request.user.save()
 
+        # 7. Record transaction
         Transaction.objects.create(
             user=request.user,
             amount=amount,
@@ -260,21 +320,23 @@ def payment(request):
             status='success'
         )
 
+        # 8. Update pending booking to confirmed
         booking_id = request.session.get('pending_booking_id')
         if booking_id:
             try:
                 booking = Booking.objects.get(id=booking_id, user=request.user, status='pending')
                 booking.status = 'confirmed'
                 booking.save()
+                messages.success(request, f'Payment of KES {amount} successful! Booking #{booking.id} confirmed.')
             except Booking.DoesNotExist:
-                pass
+                messages.warning(request, 'Booking not found, but payment recorded.')
+        else:
+            messages.warning(request, 'No pending booking associated, but payment recorded.')
 
-        if 'rental_details' in request.session:
-            del request.session['rental_details']
-        if 'pending_booking_id' in request.session:
-            del request.session['pending_booking_id']
+        # 9. Clean session
+        request.session.pop('rental_details', None)
+        request.session.pop('pending_booking_id', None)
 
-        messages.success(request, f'Payment of KES {amount} successful! Your rental is confirmed.')
         return redirect('my_bookings')
 
     context = {
@@ -292,6 +354,24 @@ def my_bookings(request):
     bookings = Booking.objects.filter(user=request.user).order_by('-booking_date')
     return render(request, 'accounts/bookings.html', {'bookings': bookings})
 
+# ========== CHECKOUT BOOKING ==========
+@login_required
+def checkout_booking(request, booking_id):
+    booking = get_object_or_404(Booking, id=booking_id, user=request.user, status='pending')
+    rental_details = {
+        'equipment_id': booking.equipment_id,
+        'equipment_name': booking.equipment_name,
+        'start_date': booking.start_date.strftime('%Y-%m-%d'),
+        'end_date': booking.end_date.strftime('%Y-%m-%d'),
+        'days': booking.days,
+        'total_price': str(booking.total_price),
+    }
+    request.session['rental_details'] = rental_details
+    request.session['pending_booking_id'] = booking.id
+    messages.info(request, 'Please complete your payment to confirm the booking.')
+    return redirect('payment')
+
+# ========== VENDOR, ADMIN, OTHER VIEWS ==========
 @login_required
 def vendor_dashboard(request):
     if request.user.role not in ['vendor', 'admin']:
@@ -359,22 +439,17 @@ def purchase(request, equipment_id):
     if equip.listing_type not in ['sale', 'both']:
         messages.error(request, 'This item is not for sale.')
         return redirect('marketplace')
-
     if request.method == 'POST':
         quantity = int(request.POST.get('quantity', 1))
         if quantity > equip.quantity_available:
             messages.error(request, 'Not enough stock.')
             return redirect('purchase', equipment_id=equipment_id)
-
         total = quantity * equip.sale_price
         messages.success(request, f'Purchase of {equip.name} for KES {total} initiated.')
         return redirect('marketplace')
     else:
-        context = {'equipment': equip}
-        return render(request, 'accounts/purchase.html', context)
+        return render(request, 'accounts/purchase.html', {'equipment': equip})
 
-# ======================== MAINTENANCE ACTION VIEWS ========================
-# These actions are used in the advanced dashboard (maintenance2)
 @login_required
 def log_maintenance(request):
     if request.method == 'POST':
@@ -394,7 +469,7 @@ def log_maintenance(request):
             next_due_date=next_due if next_due else None
         )
         messages.success(request, 'Maintenance logged.')
-    return redirect('maintenance2')   # redirect to advanced dashboard
+    return redirect('maintenance2')
 
 @login_required
 def schedule_calibration(request):
@@ -410,7 +485,7 @@ def schedule_calibration(request):
             cal_schedule.next_calibration = next_cal
         cal_schedule.save()
         messages.success(request, 'Calibration schedule updated.')
-    return redirect('maintenance2')   # redirect to advanced dashboard
+    return redirect('maintenance2')
 
 @login_required
 def upload_document(request):
@@ -428,10 +503,8 @@ def upload_document(request):
             messages.success(request, 'Document uploaded.')
         else:
             messages.error(request, 'No file selected.')
-    return redirect('maintenance2')   # redirect to advanced dashboard
-# ========================================================================
+    return redirect('maintenance2')
 
-# ======================== EXPORT MAINTENANCE LOGS ========================
 @login_required
 def export_maintenance_logs(request):
     response = HttpResponse(content_type='text/csv')
